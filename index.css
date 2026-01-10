@@ -1,0 +1,96 @@
+:root {
+  --bg-app: #131722;
+  --bg-card: #1e2330;
+  --text-primary: #ffffff;
+  --text-secondary: #94a3b8;
+  --accent-blue: #3b82f6;
+  --accent-red: #ef4444;
+  --border-radius: 12px;
+}
+
+body, #root {
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  margin: 0;
+  font-family: sans-serif;
+  min-height: 100vh;
+}
+
+/* Cards */
+.card-panel {
+  background-color: var(--bg-card);
+  border-radius: var(--border-radius);
+  padding: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* MOBILE (default) */
+.dashboard-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-bottom: 140px;
+}
+
+.area-summary,
+.area-chart,
+.area-feed,
+.area-planning {
+  width: 100%;
+}
+
+/* Floating bar */
+.floating-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 0.75rem;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(8px);
+  display: flex;
+  justify-content: center;
+  z-index: 50;
+}
+
+/* Touch */
+input, select, button {
+  min-height: 44px;
+  font-size: 16px;
+}
+
+button:active {
+  transform: scale(0.98);
+  opacity: 0.9;
+}
+
+/* DESKTOP */
+@media (min-width: 1024px) {
+  body {
+    font-size: 16px;
+  }
+
+  .card-panel {
+    padding: 1.5rem;
+  }
+
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 2fr 1.2fr;
+    grid-template-areas:
+      "summary chart"
+      "planning feed";
+    gap: 1.5rem;
+  }
+
+  .area-summary { grid-area: summary; }
+  .area-chart { grid-area: chart; }
+  .area-planning { grid-area: planning; }
+  .area-feed { grid-area: feed; }
+}
+
+.expense-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem
+}
