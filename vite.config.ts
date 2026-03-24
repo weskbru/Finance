@@ -12,9 +12,15 @@ export default defineConfig({
       },
       includeAssets: ['icon-192.png', 'icon-512.png'],
       manifest: {
+<<<<<<< HEAD
         name: 'Controle Financeiro',
         short_name: 'Finance',
         theme_color: '#0284c7'
+=======
+        name: 'TôLiso - Controle Financeiro',
+        short_name: 'TôLiso',
+        theme_color: '#FFF3B0'
+>>>>>>> develop
       }
     })
   ]

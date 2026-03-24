@@ -1,7 +1,14 @@
 {
+<<<<<<< HEAD
   "name": "clareza-financeira",
   "private": true,
   "version": "0.0.0",
+=======
+  "name": "toliso-finance",
+  "description": "TôLiso - App mobile de controle financeiro pessoal",
+  "private": true,
+  "version": "1.0.0",
+>>>>>>> develop
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,6 +16,13 @@
     "preview": "vite preview"
   },
   "dependencies": {
+<<<<<<< HEAD
+=======
+    "@capacitor/android": "^8.2.0",
+    "@capacitor/cli": "^8.2.0",
+    "@capacitor/core": "^8.2.0",
+    "@capacitor/ios": "^8.2.0",
+>>>>>>> develop
     "jspdf": "2.5.1",
     "jspdf-autotable": "3.8.2",
     "react": "^19.2.3",

@@ -18,6 +18,10 @@
     "moduleDetection": "force",
     "allowJs": true,
     "jsx": "react-jsx",
+<<<<<<< HEAD
+=======
+    "typeRoots": ["./src/types", "./node_modules/@types"],
+>>>>>>> develop
     "paths": {
       "@/*": [
         "./*"

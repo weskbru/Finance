@@ -4,7 +4,11 @@
   "start_url": "/",
   "display": "standalone",
   "background_color": "#131722",
+<<<<<<< HEAD
   "theme_color": "#3b82f6",
+=======
+  "theme_color": "#FFF3B0",
+>>>>>>> develop
   "icons": [
     {
       "src": "/icon-192.png",

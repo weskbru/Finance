@@ -1,5 +1,10 @@
 import React, { useState, useMemo, useEffect } from 'react';
+<<<<<<< HEAD
 import './index.css';// <--- IMPORTANTE: Importa o estilo que criamos
+=======
+import './index.css';
+import { Wallet } from './src/components/icons';
+>>>>>>> develop
 import { AddTransactionForm } from './src/components/ExpenseForm';
 import { CreditCardTracker } from './src/components/CreditCardTracker';
 import { RecurringExpenses } from './src/components/RecurringExpenses';
@@ -9,9 +14,20 @@ import { useLocalStorage } from './hooks/useLocalStorage';
 import type { Transaction, RecurringExpense, VariableRecurringExpense, AlertSettings, CalculationSettings, HistoricoMensal } from './src/data/types';
 import { VariableRecurringExpenses } from './src/components/VariableRecurringExpenses';
 import { HistoryManager } from './src/components/HistoryManager';
+<<<<<<< HEAD
 
 
 // --- MANTENDO SUAS CONFIGURAÇÕES E LÓGICA INTACTAS ---
+=======
+import { Calendar } from './src/components/Calendar';
+import { DayTransactionModal } from './src/components/DayTransactionModal';
+import { MonthlyReport } from './src/components/MonthlyReport';
+import { UserProfile } from './src/components/UserProfile';
+import { RecentTransactions } from './src/components/RecentTransactions';
+import { BottomNav, Tab } from './src/components/BottomNav';
+
+
+>>>>>>> develop
 const defaultAlertSettings: AlertSettings = {
   plannedRiskEnabled: true,
   plannedRiskThreshold: 50,
@@ -33,7 +49,10 @@ const defaultCalculationSettings: CalculationSettings = {
 };
 
 const App: React.FC = () => {
+<<<<<<< HEAD
   // --- MANTENDO SEUS HOOKS ---
+=======
+>>>>>>> develop
   const [transactions, setTransactions] = useLocalStorage<Transaction[]>('transactions', []);
   const [recurringExpenses, setRecurringExpenses] = useLocalStorage<RecurringExpense[]>('recurringExpenses', []);
   const [variableRecurringExpenses, setVariableRecurringExpenses] = useLocalStorage<VariableRecurringExpense[]>('variableRecurringExpenses', []);
@@ -42,6 +61,7 @@ const App: React.FC = () => {
   const [alertSettings, setAlertSettings] = useLocalStorage<AlertSettings>('alertSettings', defaultAlertSettings);
   const [calculationSettings, setCalculationSettings] = useLocalStorage<CalculationSettings>('calculationSettings', defaultCalculationSettings);
   const [monthlyHistory, setMonthlyHistory] = useLocalStorage<HistoricoMensal[]>('monthlyHistory', []);
+<<<<<<< HEAD
   const [isAddTransactionOpen, setIsAddTransactionOpen] = useState(false);
 
   const [lastSummaryShownFor, setLastSummaryShownFor] = useLocalStorage<string>('lastSummaryShownFor', '');
@@ -53,6 +73,24 @@ const App: React.FC = () => {
       ...transaction,
       id: Date.now(),
       date: new Date().toISOString(),
+=======
+  const [userName, setUserName] = useLocalStorage<string>('userName', '');
+  const [userSalary, setUserSalary] = useLocalStorage<number>('userSalary', 0);
+  const [lastSummaryShownFor, setLastSummaryShownFor] = useLocalStorage<string>('lastSummaryShownFor', '');
+
+  const [weekendSummaryData, setWeekendSummaryData] = useState<any>(null);
+  const [selectedDay, setSelectedDay] = useState<number | null>(null);
+  const [selectedMonth, setSelectedMonth] = useState<number | null>(null);
+  const [selectedYear, setSelectedYear] = useState<number | null>(null);
+  const [activeTab, setActiveTab] = useState<Tab>('home');
+  const [isAddOpen, setIsAddOpen] = useState(false);
+
+  const addTransaction = (transaction: Omit<Transaction, 'id'> | (Omit<Transaction, 'id'> & { date: string })) => {
+    const newTransaction: Transaction = {
+      ...transaction,
+      id: Date.now(),
+      date: transaction.date || new Date().toISOString(),
+>>>>>>> develop
     };
     setTransactions(prev => [newTransaction, ...prev]);
   };
@@ -73,7 +111,11 @@ const App: React.FC = () => {
   const deleteRecurringExpense = (id: number) => {
     setRecurringExpenses(prev => prev.filter(exp => exp.id !== id));
   };
+<<<<<<< HEAD
   
+=======
+
+>>>>>>> develop
   const addVariableRecurringExpense = (expense: Omit<VariableRecurringExpense, 'id'>) => {
     const newExpense: VariableRecurringExpense = { ...expense, id: Date.now() };
     setVariableRecurringExpenses(prev => [...prev, newExpense]);
@@ -83,7 +125,10 @@ const App: React.FC = () => {
     setVariableRecurringExpenses(prev => prev.filter(exp => exp.id !== id));
   };
 
+<<<<<<< HEAD
   // --- MANTENDO SEUS CÁLCULOS ---
+=======
+>>>>>>> develop
   const weekendSummaryCalculation = useMemo(() => {
     const today = new Date();
     if (today.getDay() !== 1 || !alertSettings.weekendSummaryEnabled) return null;
@@ -92,7 +137,11 @@ const App: React.FC = () => {
     lastSunday.setDate(today.getDate() - 1);
     lastSunday.setHours(23, 59, 59, 999);
     const lastSundayStr = lastSunday.toISOString().split('T')[0];
+<<<<<<< HEAD
     
+=======
+
+>>>>>>> develop
     if (lastSummaryShownFor === lastSundayStr) return null;
 
     const lastSaturday = new Date(lastSunday);
@@ -118,6 +167,7 @@ const App: React.FC = () => {
     }
   }, [weekendSummaryCalculation]);
 
+<<<<<<< HEAD
   const handleDismissWeekendSummary = () => {
     if (weekendSummaryData?.weekIdentifier) {
       setLastSummaryShownFor(weekendSummaryData.weekIdentifier);
@@ -125,6 +175,8 @@ const App: React.FC = () => {
     }
   };
 
+=======
+>>>>>>> develop
   const { monthlyTotal, creditCardSpending, currentMonthTransactions, variableSpending } = useMemo(() => {
     const now = new Date();
     const currentMonth = now.getMonth();
@@ -193,11 +245,17 @@ const App: React.FC = () => {
     return alerts;
   }, [monthlyTotal, creditCardSpending, variableSpending, variableRecurringExpenses, monthlyBudget, alertSettings]);
 
+<<<<<<< HEAD
   // --- NOVA ESTRUTURA VISUAL (LAYOUT) ---
   return (
     <div className="app-root">
       {/* Componente Lógico (Invisível) */}
       <HistoryManager 
+=======
+  return (
+    <div className="app-root">
+      <HistoryManager
+>>>>>>> develop
         allTransactions={transactions}
         recurringExpenses={recurringExpenses}
         variableRecurringExpenses={variableRecurringExpenses}
@@ -207,6 +265,7 @@ const App: React.FC = () => {
         setHistory={setMonthlyHistory}
       />
 
+<<<<<<< HEAD
       
  
 
@@ -280,8 +339,155 @@ const App: React.FC = () => {
            <AddTransactionForm onAddTransaction={addTransaction} />
         </div>
       </div>
+=======
+      <main className="dashboard-grid">
+
+        {/* HEADER — sempre visível */}
+        <div className="card-panel" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
+          <UserProfile
+            name={userName}
+            onSetName={setUserName}
+            salary={userSalary}
+            onSetSalary={setUserSalary}
+            monthlyBudget={monthlyBudget}
+            creditCardLimit={creditCardLimit}
+          />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem', flexShrink: 0 }}>
+            <Wallet size={20} color="#005FAD" strokeWidth={2} />
+            <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#005FAD', letterSpacing: '-0.01em' }}>TôLiso</span>
+          </div>
+        </div>
+
+        {/* ABA: RESUMO */}
+        {activeTab === 'home' && (
+          <>
+            <section className="card-panel">
+              <Summary
+                totalSpent={monthlyTotal}
+                budget={monthlyBudget}
+                onSetBudget={setMonthlyBudget}
+                alertSettings={alertSettings}
+                onSetAlertSettings={setAlertSettings}
+                activeAlerts={activeAlerts}
+              />
+            </section>
+
+            <section className="card-panel">
+              <CreditCardTracker
+                limit={creditCardLimit}
+                currentSpending={creditCardSpending}
+                onSetLimit={setCreditCardLimit}
+                alertSettings={alertSettings}
+                onSetAlertSettings={setAlertSettings}
+                activeAlert={activeAlerts.cardTooEarly}
+              />
+            </section>
+
+            <section className="card-panel">
+              <RecentTransactions
+                transactions={currentMonthTransactions}
+                onViewAll={() => setActiveTab('transactions')}
+              />
+            </section>
+          </>
+        )}
+
+        {/* ABA: CALENDÁRIO */}
+        {activeTab === 'calendar' && (
+          <section className="card-panel">
+            <Calendar
+              transactions={transactions}
+              onSelectDay={(day, month, year) => {
+                setSelectedDay(day);
+                setSelectedMonth(month);
+                setSelectedYear(year);
+              }}
+            />
+          </section>
+        )}
+
+        {/* ABA: GASTOS */}
+        {activeTab === 'transactions' && (
+          <>
+            <section className="card-panel">
+              <VariableRecurringExpenses
+                expenses={variableRecurringExpenses}
+                spending={variableSpending}
+                onAddExpense={addVariableRecurringExpense}
+                onDeleteExpense={deleteVariableRecurringExpense}
+                alertSettings={alertSettings}
+                onSetAlertSettings={setAlertSettings}
+                activeAlerts={activeAlerts.plannedRisk}
+              />
+            </section>
+
+            <section className="card-panel">
+              <RecurringExpenses
+                expenses={recurringExpenses}
+                onAddExpense={addRecurringExpense}
+                onDeleteExpense={deleteRecurringExpense}
+              />
+            </section>
+
+            <section className="card-panel">
+              <TransactionList
+                transactions={currentMonthTransactions}
+                onDeleteTransaction={deleteTransaction}
+                onUpdateTransaction={updateTransaction}
+              />
+            </section>
+          </>
+        )}
+
+        {/* ABA: RELATÓRIO */}
+        {activeTab === 'report' && (
+          <section className="card-panel">
+            <MonthlyReport
+              transactions={transactions}
+              recurringExpenses={recurringExpenses}
+              variableRecurringExpenses={variableRecurringExpenses}
+              budget={monthlyBudget}
+              calculationSettings={calculationSettings}
+            />
+          </section>
+        )}
+
+      </main>
+
+      {/* Modal dia — acessível do calendário */}
+      <DayTransactionModal
+        isOpen={selectedDay !== null}
+        day={selectedDay}
+        month={selectedMonth}
+        year={selectedYear}
+        transactions={transactions}
+        onClose={() => { setSelectedDay(null); setSelectedMonth(null); setSelectedYear(null); }}
+        onAddTransaction={(data) => {
+          addTransaction({ amount: data.amount, description: data.description, isCreditCard: data.isCreditCard, date: data.date });
+        }}
+        onDeleteTransaction={deleteTransaction}
+      />
+
+      {/* Modal nova despesa — controlado pela nav */}
+      <AddTransactionForm
+        onAddTransaction={addTransaction}
+        open={isAddOpen}
+        onClose={() => setIsAddOpen(false)}
+      />
+
+      {/* Navegação inferior */}
+      <BottomNav
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        onAdd={() => setIsAddOpen(true)}
+      />
+>>>>>>> develop
     </div>
   );
 };
 
+<<<<<<< HEAD
 export default App;
+=======
+export default App;
+>>>>>>> develop
