@@ -18,7 +18,7 @@ const ExpenseTrackerItem: React.FC<{
   isAtRisk: boolean;
 }> = ({ expense, currentSpending, isAtRisk }) => {
   const percentage = expense.ceiling > 0 ? (currentSpending / expense.ceiling) * 100 : 0;
-  const barColor   = percentage > 100 ? '#DC2626' : isAtRisk ? '#D97706' : '#2563EB';
+  const barColor   = percentage > 100 ? '#DC2626' : isAtRisk ? '#D97706' : '#005FAD';
 
   return (
     <div className="space-y-2">
@@ -82,10 +82,10 @@ export const VariableRecurringExpenses: React.FC<VariableRecurringExpensesProps>
               background: showSettings ? '#EFF6FF' : 'transparent',
               border: showSettings ? '1px solid #BFDBFE' : 'none',
               borderRadius: '6px', padding: '4px', minHeight: 'auto',
-              color: showSettings ? '#2563EB' : '#9CA3AF',
+              color: showSettings ? '#005FAD' : '#9CA3AF',
               cursor: 'pointer', transition: 'all 0.15s ease',
             }}
-            onMouseEnter={e => { if (!showSettings) (e.currentTarget as HTMLElement).style.color = '#2563EB'; }}
+            onMouseEnter={e => { if (!showSettings) (e.currentTarget as HTMLElement).style.color = '#005FAD'; }}
             onMouseLeave={e => { if (!showSettings) (e.currentTarget as HTMLElement).style.color = '#9CA3AF'; }}
           >
             <Settings size={16} strokeWidth={2} />
@@ -96,7 +96,7 @@ export const VariableRecurringExpenses: React.FC<VariableRecurringExpensesProps>
               background: expanded ? '#EFF6FF' : 'transparent',
               border: expanded ? '1px solid #BFDBFE' : 'none',
               borderRadius: '6px', padding: '4px 10px', minHeight: 'auto',
-              color: '#2563EB', fontWeight: 600, fontSize: '0.8rem', cursor: 'pointer', transition: 'all 0.15s ease',
+              color: '#005FAD', fontWeight: 600, fontSize: '0.8rem', cursor: 'pointer', transition: 'all 0.15s ease',
             }}
           >
             {expanded ? 'Fechar' : 'Gerenciar'}
@@ -191,7 +191,7 @@ export const VariableRecurringExpenses: React.FC<VariableRecurringExpensesProps>
               className="w-full rounded-lg font-semibold"
               style={{
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.375rem',
-                background: '#2563EB', color: '#fff', border: 'none',
+                background: '#005FAD', color: '#fff', border: 'none',
                 padding: '0.65rem 1rem',
                 boxShadow: '0 2px 8px rgba(37,99,235,0.2)',
               }}

@@ -13,6 +13,9 @@ import { HistoryManager } from './src/components/HistoryManager';
 import { Calendar } from './src/components/Calendar';
 import { DayTransactionModal } from './src/components/DayTransactionModal';
 import { MonthlyReport } from './src/components/MonthlyReport';
+import { UserProfile } from './src/components/UserProfile';
+import { RecentTransactions } from './src/components/RecentTransactions';
+import { BottomNav, Tab } from './src/components/BottomNav';
 
 
 const defaultAlertSettings: AlertSettings = {
@@ -44,13 +47,16 @@ const App: React.FC = () => {
   const [alertSettings, setAlertSettings] = useLocalStorage<AlertSettings>('alertSettings', defaultAlertSettings);
   const [calculationSettings, setCalculationSettings] = useLocalStorage<CalculationSettings>('calculationSettings', defaultCalculationSettings);
   const [monthlyHistory, setMonthlyHistory] = useLocalStorage<HistoricoMensal[]>('monthlyHistory', []);
-
+  const [userName, setUserName] = useLocalStorage<string>('userName', '');
+  const [userSalary, setUserSalary] = useLocalStorage<number>('userSalary', 0);
   const [lastSummaryShownFor, setLastSummaryShownFor] = useLocalStorage<string>('lastSummaryShownFor', '');
-  const [weekendSummaryData, setWeekendSummaryData] = useState<any>(null);
 
+  const [weekendSummaryData, setWeekendSummaryData] = useState<any>(null);
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
   const [selectedMonth, setSelectedMonth] = useState<number | null>(null);
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
+  const [activeTab, setActiveTab] = useState<Tab>('home');
+  const [isAddOpen, setIsAddOpen] = useState(false);
 
   const addTransaction = (transaction: Omit<Transaction, 'id'> | (Omit<Transaction, 'id'> & { date: string })) => {
     const newTransaction: Transaction = {
@@ -120,13 +126,6 @@ const App: React.FC = () => {
       setWeekendSummaryData(null);
     }
   }, [weekendSummaryCalculation]);
-
-  const handleDismissWeekendSummary = () => {
-    if (weekendSummaryData?.weekIdentifier) {
-      setLastSummaryShownFor(weekendSummaryData.weekIdentifier);
-      setWeekendSummaryData(null);
-    }
-  };
 
   const { monthlyTotal, creditCardSpending, currentMonthTransactions, variableSpending } = useMemo(() => {
     const now = new Date();
@@ -210,113 +209,145 @@ const App: React.FC = () => {
 
       <main className="dashboard-grid">
 
-        {/* HEADER */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', marginBottom: '0.25rem' }}>
-          <Wallet size={26} color="#2563EB" strokeWidth={2} />
-          <h1 style={{ margin: 0, fontSize: 'clamp(1.25rem, 5vw, 1.75rem)', fontWeight: 700, color: '#1F2937' }}>
-            TôLiso
-          </h1>
-          <p style={{ margin: 0, fontSize: 'clamp(0.75rem, 2vw, 0.875rem)', color: '#9CA3AF', fontStyle: 'italic' }}>
-            Controle suas finanças com clareza
-          </p>
+        {/* HEADER — sempre visível */}
+        <div className="card-panel" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
+          <UserProfile
+            name={userName}
+            onSetName={setUserName}
+            salary={userSalary}
+            onSetSalary={setUserSalary}
+            monthlyBudget={monthlyBudget}
+            creditCardLimit={creditCardLimit}
+          />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem', flexShrink: 0 }}>
+            <Wallet size={20} color="#005FAD" strokeWidth={2} />
+            <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#005FAD', letterSpacing: '-0.01em' }}>TôLiso</span>
+          </div>
         </div>
 
-        {/* CALENDÁRIO */}
-        <section className="card-panel">
-          <Calendar
-            transactions={transactions}
-            onSelectDay={(day, month, year) => {
-              setSelectedDay(day);
-              setSelectedMonth(month);
-              setSelectedYear(year);
-            }}
-          />
-        </section>
+        {/* ABA: RESUMO */}
+        {activeTab === 'home' && (
+          <>
+            <section className="card-panel">
+              <Summary
+                totalSpent={monthlyTotal}
+                budget={monthlyBudget}
+                onSetBudget={setMonthlyBudget}
+                alertSettings={alertSettings}
+                onSetAlertSettings={setAlertSettings}
+                activeAlerts={activeAlerts}
+              />
+            </section>
 
-        <DayTransactionModal
-          isOpen={selectedDay !== null}
-          day={selectedDay}
-          month={selectedMonth}
-          year={selectedYear}
-          onClose={() => { setSelectedDay(null); setSelectedMonth(null); setSelectedYear(null); }}
-          onAddTransaction={(data) => {
-            addTransaction({ amount: data.amount, description: data.description, isCreditCard: data.isCreditCard, date: data.date });
-            setSelectedDay(null);
-            setSelectedMonth(null);
-            setSelectedYear(null);
-          }}
-        />
+            <section className="card-panel">
+              <CreditCardTracker
+                limit={creditCardLimit}
+                currentSpending={creditCardSpending}
+                onSetLimit={setCreditCardLimit}
+                alertSettings={alertSettings}
+                onSetAlertSettings={setAlertSettings}
+                activeAlert={activeAlerts.cardTooEarly}
+              />
+            </section>
 
-        {/* RELATÓRIO MENSAL */}
-        <section className="card-panel">
-          <MonthlyReport
-            transactions={transactions}
-            recurringExpenses={recurringExpenses}
-            variableRecurringExpenses={variableRecurringExpenses}
-            budget={monthlyBudget}
-            calculationSettings={calculationSettings}
-          />
-        </section>
+            <section className="card-panel">
+              <RecentTransactions
+                transactions={currentMonthTransactions}
+                onViewAll={() => setActiveTab('transactions')}
+              />
+            </section>
+          </>
+        )}
 
-        {/* RESUMO */}
-        <section className="area-summary card-panel">
-          <Summary
-            totalSpent={monthlyTotal}
-            budget={monthlyBudget}
-            onSetBudget={setMonthlyBudget}
-            alertSettings={alertSettings}
-            onSetAlertSettings={setAlertSettings}
-            activeAlerts={activeAlerts}
-          />
-        </section>
-
-        {/* CARTÃO */}
-        <section className="area-chart card-panel">
-          <CreditCardTracker
-            limit={creditCardLimit}
-            currentSpending={creditCardSpending}
-            onSetLimit={setCreditCardLimit}
-            alertSettings={alertSettings}
-            onSetAlertSettings={setAlertSettings}
-            activeAlert={activeAlerts.cardTooEarly}
-          />
-        </section>
-
-        {/* PLANEJAMENTO */}
-        <section className="area-planning" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <div className="card-panel">
-            <VariableRecurringExpenses
-              expenses={variableRecurringExpenses}
-              spending={variableSpending}
-              onAddExpense={addVariableRecurringExpense}
-              onDeleteExpense={deleteVariableRecurringExpense}
-              alertSettings={alertSettings}
-              onSetAlertSettings={setAlertSettings}
-              activeAlerts={activeAlerts.plannedRisk}
+        {/* ABA: CALENDÁRIO */}
+        {activeTab === 'calendar' && (
+          <section className="card-panel">
+            <Calendar
+              transactions={transactions}
+              onSelectDay={(day, month, year) => {
+                setSelectedDay(day);
+                setSelectedMonth(month);
+                setSelectedYear(year);
+              }}
             />
-          </div>
+          </section>
+        )}
 
-          <div className="card-panel">
-            <RecurringExpenses
-              expenses={recurringExpenses}
-              onAddExpense={addRecurringExpense}
-              onDeleteExpense={deleteRecurringExpense}
+        {/* ABA: GASTOS */}
+        {activeTab === 'transactions' && (
+          <>
+            <section className="card-panel">
+              <VariableRecurringExpenses
+                expenses={variableRecurringExpenses}
+                spending={variableSpending}
+                onAddExpense={addVariableRecurringExpense}
+                onDeleteExpense={deleteVariableRecurringExpense}
+                alertSettings={alertSettings}
+                onSetAlertSettings={setAlertSettings}
+                activeAlerts={activeAlerts.plannedRisk}
+              />
+            </section>
+
+            <section className="card-panel">
+              <RecurringExpenses
+                expenses={recurringExpenses}
+                onAddExpense={addRecurringExpense}
+                onDeleteExpense={deleteRecurringExpense}
+              />
+            </section>
+
+            <section className="card-panel">
+              <TransactionList
+                transactions={currentMonthTransactions}
+                onDeleteTransaction={deleteTransaction}
+                onUpdateTransaction={updateTransaction}
+              />
+            </section>
+          </>
+        )}
+
+        {/* ABA: RELATÓRIO */}
+        {activeTab === 'report' && (
+          <section className="card-panel">
+            <MonthlyReport
+              transactions={transactions}
+              recurringExpenses={recurringExpenses}
+              variableRecurringExpenses={variableRecurringExpenses}
+              budget={monthlyBudget}
+              calculationSettings={calculationSettings}
             />
-          </div>
-        </section>
+          </section>
+        )}
 
-        {/* LANÇAMENTOS */}
-        <section className="area-feed card-panel">
-          <TransactionList
-            transactions={currentMonthTransactions}
-            onDeleteTransaction={deleteTransaction}
-            onUpdateTransaction={updateTransaction}
-          />
-        </section>
       </main>
 
-      {/* FAB + MODAL */}
-      <AddTransactionForm onAddTransaction={addTransaction} />
+      {/* Modal dia — acessível do calendário */}
+      <DayTransactionModal
+        isOpen={selectedDay !== null}
+        day={selectedDay}
+        month={selectedMonth}
+        year={selectedYear}
+        transactions={transactions}
+        onClose={() => { setSelectedDay(null); setSelectedMonth(null); setSelectedYear(null); }}
+        onAddTransaction={(data) => {
+          addTransaction({ amount: data.amount, description: data.description, isCreditCard: data.isCreditCard, date: data.date });
+        }}
+        onDeleteTransaction={deleteTransaction}
+      />
+
+      {/* Modal nova despesa — controlado pela nav */}
+      <AddTransactionForm
+        onAddTransaction={addTransaction}
+        open={isAddOpen}
+        onClose={() => setIsAddOpen(false)}
+      />
+
+      {/* Navegação inferior */}
+      <BottomNav
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        onAdd={() => setIsAddOpen(true)}
+      />
     </div>
   );
 };

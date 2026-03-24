@@ -65,9 +65,9 @@ export const Calendar: React.FC<CalendarProps> = ({ transactions, onSelectDay })
     });
 
   const navBtnStyle: React.CSSProperties = {
-    background: '#EFF6FF',
-    color: '#2563EB',
-    border: '1.5px solid #BFDBFE',
+    background: '#D3E4FF',
+    color: '#005FAD',
+    border: '1.5px solid #A8CAF5',
     borderRadius: '8px',
     width: '36px',
     height: '36px',
@@ -90,15 +90,15 @@ export const Calendar: React.FC<CalendarProps> = ({ transactions, onSelectDay })
           onClick={handlePrevMonth}
           aria-label="Mês anterior"
           style={navBtnStyle}
-          onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = '#DBEAFE'; }}
-          onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = '#EFF6FF'; }}
+          onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = '#D3E4FF'; }}
+          onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = '#D3E4FF'; }}
         >
           <ChevronLeft size={18} strokeWidth={2.5} />
         </button>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flex: 1, justifyContent: 'center' }}>
-          <CalendarIcon size={16} color="#9CA3AF" strokeWidth={2} />
-          <h3 style={{ margin: 0, fontSize: 'clamp(0.9rem, 4vw, 1.05rem)', fontWeight: 700, textTransform: 'capitalize', color: '#1F2937' }}>
+          <CalendarIcon size={16} color="#6E7681" strokeWidth={2} />
+          <h3 style={{ margin: 0, fontSize: 'clamp(0.9rem, 4vw, 1.05rem)', fontWeight: 700, textTransform: 'capitalize', color: '#171B1E' }}>
             {monthName}
           </h3>
         </div>
@@ -107,8 +107,8 @@ export const Calendar: React.FC<CalendarProps> = ({ transactions, onSelectDay })
           onClick={handleNextMonth}
           aria-label="Próximo mês"
           style={navBtnStyle}
-          onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = '#DBEAFE'; }}
-          onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = '#EFF6FF'; }}
+          onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = '#D3E4FF'; }}
+          onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = '#D3E4FF'; }}
         >
           <ChevronRight size={18} strokeWidth={2.5} />
         </button>
@@ -122,9 +122,9 @@ export const Calendar: React.FC<CalendarProps> = ({ transactions, onSelectDay })
             display: 'inline-flex',
             alignItems: 'center',
             gap: '0.375rem',
-            background: '#F0FDF4',
-            color: '#16A34A',
-            border: '1.5px solid #BBF7D0',
+            background: '#DAFAEE',
+            color: '#006C4C',
+            border: '1.5px solid #89F8C7',
             borderRadius: '8px',
             padding: '0.4rem 1rem',
             cursor: 'pointer',
@@ -133,8 +133,8 @@ export const Calendar: React.FC<CalendarProps> = ({ transactions, onSelectDay })
             minHeight: '36px',
             transition: 'all 0.15s ease',
           }}
-          onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = '#DCFCE7'; }}
-          onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = '#F0FDF4'; }}
+          onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = '#C2F2D6'; }}
+          onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = '#DAFAEE'; }}
         >
           <CalendarIcon size={14} strokeWidth={2} />
           Hoje
@@ -150,7 +150,7 @@ export const Calendar: React.FC<CalendarProps> = ({ transactions, onSelectDay })
             textAlign: 'center',
             fontSize: 'clamp(0.58rem, 2vw, 0.7rem)',
             fontWeight: 600,
-            color: '#9CA3AF',
+            color: '#6E7681',
             padding: 'clamp(0.2rem, 1vw, 0.4rem)',
             textTransform: 'uppercase',
             letterSpacing: '0.04em',
@@ -171,11 +171,11 @@ export const Calendar: React.FC<CalendarProps> = ({ transactions, onSelectDay })
 
           let bg = 'transparent';
           let border = '1px solid transparent';
-          let color = '#6B7280';
+          let color = '#42474B';
 
-          if (hasTx)       { bg = '#EFF6FF'; border = '2px solid #2563EB'; color = '#2563EB'; }
-          else if (isToday) { bg = '#F0FDF4'; border = '2px solid #16A34A'; color = '#16A34A'; }
-          else if (day)     { border = '1px solid #F3F4F6'; color = '#1F2937'; }
+          if (hasTx)       { bg = '#D3E4FF'; border = '2px solid #005FAD'; color = '#005FAD'; }
+          else if (isToday) { bg = '#DAFAEE'; border = '2px solid #006C4C'; color = '#006C4C'; }
+          else if (day)     { border = '1px solid #DDE3EA'; color = '#171B1E'; }
 
           return (
             <div
@@ -200,7 +200,7 @@ export const Calendar: React.FC<CalendarProps> = ({ transactions, onSelectDay })
               }}
               onMouseEnter={e => {
                 if (day) {
-                  (e.currentTarget as HTMLElement).style.background = hasTx ? '#DBEAFE' : isToday ? '#DCFCE7' : '#F9FAFB';
+                  (e.currentTarget as HTMLElement).style.background = hasTx ? '#D3E4FF' : isToday ? '#C2F2D6' : '#ECEFF7';
                   (e.currentTarget as HTMLElement).style.transform = 'scale(1.05)';
                 }
               }}
@@ -217,7 +217,7 @@ export const Calendar: React.FC<CalendarProps> = ({ transactions, onSelectDay })
                     {day}
                   </span>
                   {hasTx && (
-                    <span style={{ fontSize: 'clamp(0.42rem, 1.5vw, 0.58rem)', color: '#2563EB', fontWeight: 600, lineHeight: 1 }}>
+                    <span style={{ fontSize: 'clamp(0.42rem, 1.5vw, 0.58rem)', color: '#005FAD', fontWeight: 600, lineHeight: 1 }}>
                       {dayTxs.length}
                     </span>
                   )}
@@ -231,17 +231,17 @@ export const Calendar: React.FC<CalendarProps> = ({ transactions, onSelectDay })
       {/* LEGENDA */}
       <div style={{
         marginTop: '1rem', paddingTop: '0.75rem',
-        borderTop: '1px solid #F3F4F6',
+        borderTop: '1px solid #DDE3EA',
         display: 'flex', justifyContent: 'center',
         gap: '1.25rem', flexWrap: 'wrap',
-        fontSize: '0.72rem', color: '#9CA3AF',
+        fontSize: '0.72rem', color: '#6E7681',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
-          <div style={{ width: '11px', height: '11px', borderRadius: '3px', background: '#F0FDF4', border: '2px solid #16A34A' }} />
+          <div style={{ width: '11px', height: '11px', borderRadius: '3px', background: '#DAFAEE', border: '2px solid #006C4C' }} />
           <span>Hoje</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
-          <div style={{ width: '11px', height: '11px', borderRadius: '3px', background: '#EFF6FF', border: '2px solid #2563EB' }} />
+          <div style={{ width: '11px', height: '11px', borderRadius: '3px', background: '#D3E4FF', border: '2px solid #005FAD' }} />
           <span>Com despesas</span>
         </div>
       </div>

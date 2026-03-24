@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { Plus, CreditCard, Banknote } from './icons';
+import { Plus, CreditCard, Banknote, X } from './icons';
 
 interface AddTransactionFormProps {
   onAddTransaction: (data: {
@@ -7,18 +7,29 @@ interface AddTransactionFormProps {
     description?: string;
     isCreditCard: boolean;
   }) => void;
+  open?: boolean;
+  onClose?: () => void;
 }
 
-export const AddTransactionForm: React.FC<AddTransactionFormProps> = ({ onAddTransaction }) => {
-  const [isOpen, setIsOpen]           = useState(false);
-  const [amount, setAmount]           = useState('');
-  const [description, setDescription] = useState('');
+export const AddTransactionForm: React.FC<AddTransactionFormProps> = ({
+  onAddTransaction, open: externalOpen, onClose: externalClose,
+}) => {
+  const isControlled = externalOpen !== undefined;
+  const [internalOpen, setInternalOpen] = useState(false);
+  const isOpen = isControlled ? externalOpen! : internalOpen;
+
+  const [amount, setAmount]             = useState('');
+  const [description, setDescription]   = useState('');
   const [isCreditCard, setIsCreditCard] = useState(false);
   const amountInputRef = useRef<HTMLInputElement>(null);
 
   const resetForm = () => { setAmount(''); setDescription(''); setIsCreditCard(false); };
-  const closeForm = () => { setIsOpen(false); resetForm(); };
-  const openForm  = () => { setIsOpen(true); setTimeout(() => amountInputRef.current?.focus(), 0); };
+
+  const closeForm = () => {
+    if (isControlled) externalClose?.();
+    else setInternalOpen(false);
+    resetForm();
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,6 +41,7 @@ export const AddTransactionForm: React.FC<AddTransactionFormProps> = ({ onAddTra
 
   useEffect(() => {
     if (!isOpen) return;
+    setTimeout(() => amountInputRef.current?.focus(), 80);
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeForm(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -37,27 +49,18 @@ export const AddTransactionForm: React.FC<AddTransactionFormProps> = ({ onAddTra
 
   return (
     <>
-      {/* FAB */}
-      {!isOpen && (
+      {/* FAB — só aparece quando não controlado externamente */}
+      {!isControlled && !isOpen && (
         <button
-          onClick={openForm}
+          onClick={() => setInternalOpen(true)}
           aria-label="Adicionar gasto"
-          className="fixed bottom-6 right-6 z-50"
           style={{
+            position: 'fixed', bottom: '1.5rem', right: '1.5rem', zIndex: 50,
             width: '56px', height: '56px', borderRadius: '16px',
-            background: '#2563EB', color: '#fff', border: 'none',
-            boxShadow: '0 4px 24px rgba(37,99,235,0.40)',
+            background: '#005FAD', color: '#fff', border: 'none',
+            boxShadow: '0 4px 24px rgba(0,95,173,0.40)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            cursor: 'pointer', transition: 'transform 0.15s ease, box-shadow 0.15s ease',
-            minHeight: 'auto',
-          }}
-          onMouseEnter={e => {
-            (e.currentTarget as HTMLElement).style.transform = 'scale(1.08)';
-            (e.currentTarget as HTMLElement).style.boxShadow = '0 6px 28px rgba(37,99,235,0.50)';
-          }}
-          onMouseLeave={e => {
-            (e.currentTarget as HTMLElement).style.transform = 'scale(1)';
-            (e.currentTarget as HTMLElement).style.boxShadow = '0 4px 24px rgba(37,99,235,0.40)';
+            cursor: 'pointer', minHeight: 'auto',
           }}
         >
           <Plus size={28} strokeWidth={2.5} />
@@ -67,105 +70,131 @@ export const AddTransactionForm: React.FC<AddTransactionFormProps> = ({ onAddTra
       {/* OVERLAY + FORM */}
       {isOpen && (
         <div
-          className="fixed inset-0 flex items-end sm:items-center justify-center z-40"
-          style={{ background: 'rgba(31, 41, 55, 0.25)', backdropFilter: 'blur(4px)' }}
           onClick={closeForm}
+          style={{
+            position: 'fixed', inset: 0, zIndex: 200,
+            background: 'rgba(0,0,0,0.5)',
+            display: 'flex', alignItems: 'flex-end', justifyContent: 'center',
+          }}
         >
           <form
             onSubmit={handleSubmit}
             onClick={e => e.stopPropagation()}
-            className="w-full sm:max-w-md flex flex-col gap-4"
             style={{
-              background: '#FFFFFF', padding: '1.5rem',
-              borderRadius: '16px 16px 0 0',
-              boxShadow: '0 -4px 24px rgba(0,0,0,0.10)',
-              border: '1px solid #E5E7EB', borderBottom: 'none',
+              width: '100%', maxWidth: '480px',
+              background: '#FFFFFF',
+              borderRadius: '20px 20px 0 0',
+              boxShadow: '0 -4px 32px rgba(0,0,0,0.15)',
+              display: 'flex', flexDirection: 'column', gap: '1rem',
+              padding: '1.25rem 1.25rem',
+              paddingBottom: 'calc(1.25rem + env(safe-area-inset-bottom))',
             }}
           >
             {/* HEADER */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
-              <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <Plus size={20} color="#2563EB" strokeWidth={2.5} />
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
+                <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: '#EEF4FF', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <Plus size={20} color="#005FAD" strokeWidth={2.5} />
+                </div>
+                <div>
+                  <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: '#171B1E', lineHeight: 1.2 }}>
+                    Nova despesa
+                  </h2>
+                  <p style={{ margin: 0, fontSize: '0.75rem', color: '#6E7681' }}>Registre um gasto agora</p>
+                </div>
               </div>
-              <div>
-                <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: '#1F2937', lineHeight: 1.2 }}>
-                  Nova despesa
-                </h2>
-                <p style={{ margin: 0, fontSize: '0.75rem', color: '#9CA3AF' }}>Registre um gasto agora</p>
-              </div>
+              <button
+                type="button"
+                onClick={closeForm}
+                style={{ background: '#F0F2F5', border: 'none', borderRadius: '8px', width: '32px', height: '32px', minHeight: 'auto', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, flexShrink: 0 }}
+              >
+                <X size={16} color="#6E7681" strokeWidth={2} />
+              </button>
             </div>
 
             {/* VALOR */}
             <div style={{ position: 'relative' }}>
-              <span style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', color: '#9CA3AF', fontWeight: 600, fontSize: '0.95rem', pointerEvents: 'none' }}>
+              <span style={{
+                position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)',
+                color: '#9CA3AF', fontWeight: 600, fontSize: '0.95rem', pointerEvents: 'none',
+              }}>
                 R$
               </span>
               <input
                 ref={amountInputRef}
-                type="text" inputMode="decimal"
-                value={amount} onChange={e => setAmount(e.target.value)}
+                type="text"
+                inputMode="decimal"
+                value={amount}
+                onChange={e => setAmount(e.target.value)}
                 placeholder="0,00"
-                style={{ paddingLeft: '2.75rem', fontSize: '1.2rem', fontWeight: 700 }}
+                style={{ paddingLeft: '2.75rem', fontSize: '1.3rem', fontWeight: 700, height: '52px', minHeight: 'auto' }}
               />
             </div>
 
             {/* DESCRIÇÃO */}
             <input
               type="text"
-              value={description} onChange={e => setDescription(e.target.value)}
+              value={description}
+              onChange={e => setDescription(e.target.value)}
               placeholder="Descrição (opcional)"
-              style={{ fontSize: '0.9rem' }}
+              style={{ fontSize: '0.9rem', height: '48px', minHeight: 'auto' }}
             />
 
-            {/* TIPO DE PAGAMENTO — toggle */}
+            {/* TIPO DE PAGAMENTO */}
             <button
               type="button"
               onClick={() => setIsCreditCard(c => !c)}
               style={{
                 display: 'flex', alignItems: 'center', gap: '0.75rem',
-                padding: '0.75rem 1rem',
-                background: isCreditCard ? '#EFF6FF' : '#F9FAFB',
-                border: `1.5px solid ${isCreditCard ? '#BFDBFE' : '#E5E7EB'}`,
-                borderRadius: '10px', cursor: 'pointer', transition: 'all 0.15s ease',
-                textAlign: 'left', minHeight: 'auto',
+                padding: '0.75rem 1rem', minHeight: 'auto',
+                background: isCreditCard ? '#EEF4FF' : '#F7F8FA',
+                border: `1.5px solid ${isCreditCard ? '#A8CAF5' : '#DDE3EA'}`,
+                borderRadius: '12px', cursor: 'pointer',
+                textAlign: 'left', width: '100%',
+                transition: 'all 0.15s ease',
               }}
             >
               {isCreditCard
-                ? <CreditCard size={20} color="#2563EB" strokeWidth={2} />
-                : <Banknote   size={20} color="#9CA3AF" strokeWidth={2} />
+                ? <CreditCard size={20} color="#005FAD" strokeWidth={2} />
+                : <Banknote   size={20} color="#6E7681" strokeWidth={2} />
               }
               <div>
-                <span style={{ fontSize: '0.875rem', fontWeight: 600, color: isCreditCard ? '#2563EB' : '#1F2937', display: 'block', lineHeight: 1.3 }}>
-                  {isCreditCard ? 'Cartão de crédito' : 'Dinheiro / débito'}
+                <span style={{ fontSize: '0.875rem', fontWeight: 600, color: isCreditCard ? '#005FAD' : '#171B1E', display: 'block', lineHeight: 1.3 }}>
+                  {isCreditCard ? 'Cartão de crédito' : 'Dinheiro / Débito'}
                 </span>
-                <span style={{ fontSize: '0.72rem', color: '#9CA3AF' }}>
+                <span style={{ fontSize: '0.72rem', color: '#6E7681' }}>
                   {isCreditCard ? 'Toque para trocar para débito' : 'Toque para trocar para cartão'}
                 </span>
               </div>
             </button>
 
             {/* BOTÕES */}
-            <div className="flex items-center justify-between">
-              <button
-                type="button" onClick={closeForm}
-                style={{ padding: '0.5rem 1rem', background: 'transparent', color: '#6B7280', border: 'none', fontSize: '0.875rem', minHeight: 'auto' }}
-              >
-                Cancelar
-              </button>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '0.25rem' }}>
               <button
                 type="submit"
                 style={{
-                  display: 'flex', alignItems: 'center', gap: '0.375rem',
-                  padding: '0.6rem 1.5rem', background: '#2563EB', color: '#fff',
-                  borderRadius: '10px', fontWeight: 600, fontSize: '0.9rem',
-                  minHeight: '44px', boxShadow: '0 2px 8px rgba(37,99,235,0.25)',
-                  border: 'none', cursor: 'pointer', transition: 'background 0.15s ease',
+                  width: '100%', minHeight: '52px', height: '52px',
+                  background: '#005FAD', color: '#FFFFFF',
+                  border: 'none', borderRadius: '14px',
+                  fontSize: '0.95rem', fontWeight: 700, cursor: 'pointer',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem',
+                  boxShadow: '0 2px 12px rgba(0,95,173,0.3)',
                 }}
-                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = '#1D4ED8'; }}
-                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = '#2563EB'; }}
               >
-                <Plus size={18} strokeWidth={2.5} />
-                Salvar
+                <Plus size={18} strokeWidth={2.5} color="#FFFFFF" />
+                Salvar despesa
+              </button>
+              <button
+                type="button"
+                onClick={closeForm}
+                style={{
+                  width: '100%', minHeight: '48px', height: '48px',
+                  background: '#F0F2F5', color: '#6E7681',
+                  border: 'none', borderRadius: '14px',
+                  fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer',
+                }}
+              >
+                Cancelar
               </button>
             </div>
           </form>

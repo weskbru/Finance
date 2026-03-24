@@ -42,7 +42,7 @@ export const RecurringExpenses: React.FC<RecurringExpensesProps> = ({ expenses, 
             background: isExpanded ? '#EFF6FF' : 'transparent',
             border: isExpanded ? '1px solid #BFDBFE' : 'none',
             borderRadius: '6px', padding: '4px 10px', minHeight: 'auto',
-            color: '#2563EB', fontWeight: 600, fontSize: '0.8rem', cursor: 'pointer', transition: 'all 0.15s ease',
+            color: '#005FAD', fontWeight: 600, fontSize: '0.8rem', cursor: 'pointer', transition: 'all 0.15s ease',
           }}
         >
           {isExpanded ? 'Ocultar' : 'Gerenciar'}
@@ -103,7 +103,7 @@ export const RecurringExpenses: React.FC<RecurringExpensesProps> = ({ expenses, 
               className="w-full font-semibold rounded-lg"
               style={{
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.375rem',
-                background: '#2563EB', color: '#fff', border: 'none',
+                background: '#005FAD', color: '#fff', border: 'none',
                 padding: '0.65rem 1rem',
                 boxShadow: '0 2px 8px rgba(37,99,235,0.2)',
               }}

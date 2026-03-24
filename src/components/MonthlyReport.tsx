@@ -63,13 +63,13 @@ export const MonthlyReport: React.FC<MonthlyReportProps> = ({
   const handleToday = () => { setSelectedMonth(today.getMonth()); setSelectedYear(today.getFullYear()); };
 
   const categoryBreakdown = [
-    { name: 'Despesas Fixas',      amount: reportData.fixedSpending,       icon: RefreshCw, color: '#2563EB', show: calculationSettings.incluirGastosFixos },
+    { name: 'Despesas Fixas',      amount: reportData.fixedSpending,       icon: RefreshCw, color: '#005FAD', show: calculationSettings.incluirGastosFixos },
     { name: 'Cartão de Crédito',   amount: reportData.creditCardSpending,   icon: CreditCard, color: '#D97706', show: calculationSettings.incluirGastosCartaoCredito },
     { name: 'Gastos em Dinheiro',  amount: reportData.debitSpending,        icon: Banknote,   color: '#16A34A', show: calculationSettings.incluirGastosPlanejados },
   ].filter(cat => cat.show && cat.amount > 0);
 
   const navBtnStyle: React.CSSProperties = {
-    background: '#EFF6FF', color: '#2563EB', border: '1.5px solid #BFDBFE',
+    background: '#EFF6FF', color: '#005FAD', border: '1.5px solid #BFDBFE',
     borderRadius: '8px', width: '36px', height: '36px', cursor: 'pointer',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
     transition: 'all 0.15s ease', flexShrink: 0, padding: 0, minHeight: 'auto',
@@ -131,7 +131,7 @@ export const MonthlyReport: React.FC<MonthlyReportProps> = ({
           style={{
             flex: 1, minWidth: '110px', minHeight: '40px',
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.375rem',
-            background: '#2563EB', color: '#fff', border: 'none',
+            background: '#005FAD', color: '#fff', border: 'none',
             borderRadius: '8px', fontSize: '0.825rem', fontWeight: 600, cursor: 'pointer',
             transition: 'all 0.15s ease', boxShadow: '0 2px 8px rgba(37,99,235,0.25)',
           }}
@@ -140,7 +140,7 @@ export const MonthlyReport: React.FC<MonthlyReportProps> = ({
             (e.currentTarget as HTMLElement).style.transform = 'translateY(-1px)';
           }}
           onMouseLeave={e => {
-            (e.currentTarget as HTMLElement).style.background = '#2563EB';
+            (e.currentTarget as HTMLElement).style.background = '#005FAD';
             (e.currentTarget as HTMLElement).style.transform = 'translateY(0)';
           }}
         >
@@ -181,7 +181,7 @@ export const MonthlyReport: React.FC<MonthlyReportProps> = ({
               <div style={{
                 height: '100%', borderRadius: '99px', transition: 'width 0.35s ease',
                 width: `${Math.min(percentageUsed, 100)}%`,
-                background: percentageUsed > 100 ? '#DC2626' : percentageUsed > 75 ? '#D97706' : '#2563EB',
+                background: percentageUsed > 100 ? '#DC2626' : percentageUsed > 75 ? '#D97706' : '#005FAD',
               }} />
             </div>
             <p style={{ margin: '0.4rem 0 0 0', fontSize: '0.72rem', color: '#6B7280' }}>
@@ -230,7 +230,7 @@ export const MonthlyReport: React.FC<MonthlyReportProps> = ({
       {/* ANÁLISE RÁPIDA */}
       <div style={{ background: '#F9FAFB', border: '1px solid #F3F4F6', borderRadius: '8px', padding: '1rem' }}>
         <h4 style={{ margin: '0 0 0.75rem 0', fontSize: '0.875rem', fontWeight: 600, color: '#1F2937', display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
-          <TrendingUp size={16} color="#2563EB" strokeWidth={2} />
+          <TrendingUp size={16} color="#005FAD" strokeWidth={2} />
           Análise Rápida
         </h4>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', fontSize: '0.84rem' }}>
@@ -241,7 +241,7 @@ export const MonthlyReport: React.FC<MonthlyReportProps> = ({
           {reportData.fixedSpending > 0 && (
             <div style={{ display: 'flex', justifyContent: 'space-between', color: '#6B7280' }}>
               <span>Gastos fixos:</span>
-              <span style={{ color: '#2563EB', fontWeight: 600 }}>R$ {reportData.fixedSpending.toFixed(2).replace('.', ',')}</span>
+              <span style={{ color: '#005FAD', fontWeight: 600 }}>R$ {reportData.fixedSpending.toFixed(2).replace('.', ',')}</span>
             </div>
           )}
           {reportData.creditCardSpending > 0 && (

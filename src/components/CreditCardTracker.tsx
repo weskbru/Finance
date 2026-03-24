@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CreditCard, Settings, AlertTriangle } from './icons';
+import { CreditCard, Settings, AlertTriangle, X, Check } from './icons';
 import type { AlertSettings } from '../data/types';
 
 interface CreditCardTrackerProps {
@@ -11,144 +11,212 @@ interface CreditCardTrackerProps {
   activeAlert: boolean;
 }
 
+const fmt = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
 export const CreditCardTracker: React.FC<CreditCardTrackerProps> = ({
   limit, currentSpending, onSetLimit, alertSettings, onSetAlertSettings, activeAlert,
 }) => {
-  const [isEditing, setIsEditing] = useState(false);
-  const [newLimit, setNewLimit] = useState(String(limit));
   const [showSettings, setShowSettings] = useState(false);
+  const [limitDraft, setLimitDraft] = useState(limit > 0 ? String(limit) : '');
 
   const percentage = limit > 0 ? (currentSpending / limit) * 100 : 0;
+  const available = limit - currentSpending;
 
-  const getBarColor = () => {
-    if (percentage > 100) return '#DC2626';
-    if (percentage > 85)  return '#EA580C';
-    if (percentage > 60)  return '#D97706';
-    return '#2563EB';
-  };
+  const barColor = percentage > 100 ? '#BA1A1A' : percentage > 85 ? '#C05500' : percentage > 60 ? '#AA6800' : '#005FAD';
 
-  const handleSetLimit = () => {
-    const n = parseFloat(newLimit.replace(',', '.'));
+  const saveLimit = () => {
+    const n = parseFloat(limitDraft.replace(',', '.'));
     if (!isNaN(n) && n > 0) onSetLimit(n);
-    setIsEditing(false);
   };
 
-  const updateSetting = <K extends keyof AlertSettings>(key: K, value: AlertSettings[K]) =>
+  const update = <K extends keyof AlertSettings>(key: K, value: AlertSettings[K]) =>
     onSetAlertSettings({ ...alertSettings, [key]: value });
 
   return (
-    <div className="bg-white p-5 rounded-xl h-full" style={{ border: '1px solid #E5E7EB', boxShadow: '0 1px 4px rgba(0,0,0,0.06)' }}>
+    <>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.875rem' }}>
 
-      {/* HEADER */}
-      <div className="flex justify-between items-center mb-2">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <CreditCard size={20} color="#1F2937" strokeWidth={2} />
-          <h3 className="text-base font-semibold" style={{ color: '#1F2937', margin: 0 }}>
-            Cartão de Crédito
-          </h3>
-        </div>
-        <button
-          onClick={() => setShowSettings(!showSettings)}
-          aria-label="Configurações do cartão"
-          style={{
-            background: showSettings ? '#EFF6FF' : 'transparent',
-            border: showSettings ? '1px solid #BFDBFE' : 'none',
-            borderRadius: '6px', padding: '4px', minHeight: 'auto',
-            color: showSettings ? '#2563EB' : '#9CA3AF',
-            cursor: 'pointer', transition: 'all 0.15s ease',
-          }}
-          onMouseEnter={e => { if (!showSettings) (e.currentTarget as HTMLElement).style.color = '#2563EB'; }}
-          onMouseLeave={e => { if (!showSettings) (e.currentTarget as HTMLElement).style.color = '#9CA3AF'; }}
-        >
-          <Settings size={18} strokeWidth={2} />
-        </button>
-      </div>
-
-      {/* LIMITE */}
-      <div className="text-sm" style={{ color: '#6B7280', marginBottom: '0.25rem' }}>
-        Limite:{' '}
-        {isEditing ? (
-          <input
-            type="text" inputMode="decimal" value={newLimit}
-            onChange={e => setNewLimit(e.target.value)}
-            onBlur={handleSetLimit}
-            onKeyDown={e => e.key === 'Enter' && handleSetLimit()}
-            style={{ width: '6rem', marginLeft: '0.25rem', padding: '0.2rem 0.5rem', minHeight: 'auto', background: '#F9FAFB', border: '1.5px solid #BFDBFE', borderRadius: '6px', color: '#1F2937', fontSize: '0.875rem', textAlign: 'right' }}
-            autoFocus
-          />
-        ) : (
+        {/* HEADER */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <CreditCard size={18} color="#171B1E" strokeWidth={2} />
+            <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#171B1E' }}>Cartão de Crédito</span>
+          </div>
           <button
-            onClick={() => setIsEditing(true)}
-            style={{ background: 'transparent', border: 'none', padding: 0, minHeight: 'auto', fontWeight: 700, color: '#1F2937', fontSize: '0.875rem', cursor: 'pointer' }}
+            onClick={() => setShowSettings(true)}
+            aria-label="Configurações do cartão"
+            style={{ background: '#F0F2F5', border: 'none', borderRadius: '8px', width: '36px', height: '36px', minHeight: 'auto', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, flexShrink: 0 }}
           >
-            {limit.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+            <Settings size={18} color="#6E7681" strokeWidth={2} />
           </button>
+        </div>
+
+        {/* ALERTA */}
+        {activeAlert && (
+          <div style={{ display: 'flex', gap: '0.5rem', padding: '0.65rem 0.875rem', background: '#FFDDB0', border: '1px solid #EFC070', borderRadius: '8px' }}>
+            <AlertTriangle size={14} color="#AA6800" strokeWidth={2} style={{ flexShrink: 0, marginTop: '1px' }} />
+            <span style={{ fontSize: '0.8rem', color: '#92400E', lineHeight: 1.4 }}>
+              Você gastou {fmt(currentSpending)} no cartão antes do dia {alertSettings.cardTooEarlyDay} — verifique seus gastos.
+            </span>
+          </div>
         )}
+
+        {/* VALORES */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.625rem' }}>
+          <div style={{ background: '#F7F8FA', borderRadius: '10px', padding: '0.75rem' }}>
+            <p style={{ margin: '0 0 0.2rem 0', fontSize: '0.68rem', color: '#6E7681', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              Gasto no cartão
+            </p>
+            <p style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: '#171B1E' }}>
+              {fmt(currentSpending)}
+            </p>
+          </div>
+          <div style={{ background: available < 0 ? '#FEF2F2' : '#F0FDF4', borderRadius: '10px', padding: '0.75rem' }}>
+            <p style={{ margin: '0 0 0.2rem 0', fontSize: '0.68rem', color: '#6E7681', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              {available < 0 ? 'Limite excedido' : 'Disponível'}
+            </p>
+            <p style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: available < 0 ? '#DC2626' : '#16A34A' }}>
+              {fmt(Math.abs(available))}
+            </p>
+          </div>
+        </div>
+
+        {/* BARRA DE PROGRESSO */}
+        <div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.375rem' }}>
+            <span style={{ fontSize: '0.75rem', color: '#6E7681' }}>
+              Limite: {fmt(limit)}
+            </span>
+            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: percentage > 85 ? '#BA1A1A' : '#6E7681' }}>
+              {Math.round(percentage)}% usado
+            </span>
+          </div>
+          <div style={{ background: '#DDE3EA', borderRadius: '6px', height: '8px' }}>
+            <div style={{
+              height: '8px', borderRadius: '6px',
+              width: `${Math.min(percentage, 100)}%`,
+              backgroundColor: barColor,
+              transition: 'width 0.4s ease',
+            }} />
+          </div>
+          {percentage > 100 && (
+            <p style={{ margin: '0.4rem 0 0', fontSize: '0.75rem', color: '#BA1A1A', fontWeight: 600, textAlign: 'center' }}>
+              Limite excedido em {fmt(currentSpending - limit)}
+            </p>
+          )}
+        </div>
+
       </div>
 
-      {/* ALERTA */}
-      {activeAlert && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', padding: '0.5rem 0.75rem', background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: '8px', marginBottom: '0.75rem' }}>
-          <AlertTriangle size={14} color="#D97706" strokeWidth={2} style={{ flexShrink: 0 }} />
-          <span style={{ fontSize: '0.78rem', color: '#D97706', fontWeight: 500 }}>
-            Limite atingido antes do dia {alertSettings.cardTooEarlyDay}
-          </span>
-        </div>
-      )}
-
-      {/* BARRA DE PROGRESSO */}
-      <div className="mt-3">
-        <div className="flex justify-between text-xs mb-1.5" style={{ color: '#6B7280' }}>
-          <span>{currentSpending.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
-          <span style={{ fontWeight: 700, color: percentage > 85 ? '#DC2626' : '#1F2937' }}>
-            {Math.round(percentage)}%
-          </span>
-        </div>
-
-        <div className="w-full rounded-full" style={{ background: '#F3F4F6', height: '10px' }}>
-          <div
-            className="rounded-full transition-all duration-500"
-            style={{ height: '10px', width: `${Math.min(percentage, 100)}%`, backgroundColor: getBarColor() }}
-          />
-        </div>
-
-        {percentage > 100 && (
-          <p className="text-xs mt-2 text-center font-semibold" style={{ color: '#DC2626' }}>
-            Excedeu {(currentSpending - limit).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
-          </p>
-        )}
-      </div>
-
-      {/* CONFIGURAÇÕES */}
+      {/* MODAL DE CONFIGURAÇÕES */}
       {showSettings && (
-        <div className="mt-4 pt-4 space-y-3" style={{ borderTop: '1px solid #F3F4F6' }}>
-          <h4 style={{ margin: '0 0 0.5rem 0', fontSize: '0.72rem', fontWeight: 600, color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-            Alertas
-          </h4>
-          <label className="flex items-center gap-2 text-sm" style={{ color: '#374151', flexWrap: 'wrap' }}>
-            <input
-              type="checkbox"
-              checked={alertSettings.cardTooEarlyEnabled}
-              onChange={e => updateSetting('cardTooEarlyEnabled', e.target.checked)}
-              style={{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px', padding: 0 }}
-            />
-            Gastar mais de
-            <input
-              type="text" inputMode="decimal"
-              defaultValue={alertSettings.cardTooEarlyAmount}
-              onBlur={e => updateSetting('cardTooEarlyAmount', parseFloat((e.target as HTMLInputElement).value.replace(',', '.')) || 0)}
-              style={{ width: '5rem', padding: '0.2rem 0.5rem', minHeight: 'auto', background: '#F9FAFB', border: '1px solid #E5E7EB', borderRadius: '6px', color: '#1F2937', fontSize: '0.8rem', textAlign: 'right' }}
-            />
-            até dia
-            <input
-              type="number"
-              defaultValue={alertSettings.cardTooEarlyDay}
-              onBlur={e => updateSetting('cardTooEarlyDay', parseInt((e.target as HTMLInputElement).value) || 0)}
-              style={{ width: '3.5rem', padding: '0.2rem 0.5rem', minHeight: 'auto', background: '#F9FAFB', border: '1px solid #E5E7EB', borderRadius: '6px', color: '#1F2937', fontSize: '0.8rem', textAlign: 'right' }}
-            />
-          </label>
+        <div
+          onClick={() => setShowSettings(false)}
+          style={{ position: 'fixed', inset: 0, zIndex: 200, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}
+        >
+          <div
+            onClick={e => e.stopPropagation()}
+            style={{
+              background: '#FFFFFF', borderRadius: '20px 20px 0 0', width: '100%', maxWidth: '480px',
+              padding: '1.5rem 1.25rem',
+              paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom))',
+              boxShadow: '0 -4px 32px rgba(0,0,0,0.12)',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+              <span style={{ fontSize: '1rem', fontWeight: 700, color: '#171B1E' }}>Configurações do Cartão</span>
+              <button onClick={() => setShowSettings(false)} style={{ background: '#F0F2F5', border: 'none', borderRadius: '8px', width: '32px', height: '32px', minHeight: 'auto', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
+                <X size={16} color="#6E7681" strokeWidth={2} />
+              </button>
+            </div>
+
+            {/* Limite do cartão */}
+            <div style={{ marginBottom: '1.25rem' }}>
+              <p style={{ margin: '0 0 0.25rem 0', fontSize: '0.72rem', fontWeight: 600, color: '#6E7681', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                Limite do cartão
+              </p>
+              <p style={{ margin: '0 0 0.5rem 0', fontSize: '0.75rem', color: '#6E7681' }}>
+                O valor máximo de crédito disponível no seu cartão.
+              </p>
+              <div style={{ display: 'flex', gap: '0.5rem' }}>
+                <input
+                  type="text" inputMode="decimal"
+                  value={limitDraft}
+                  onChange={e => setLimitDraft(e.target.value)}
+                  onBlur={saveLimit}
+                  onKeyDown={e => e.key === 'Enter' && saveLimit()}
+                  placeholder="Ex: 3000"
+                  style={{ flex: 1, background: '#F7F8FA', height: '40px', minHeight: 'auto' }}
+                />
+                <button onClick={saveLimit} style={{ background: '#005FAD', border: 'none', borderRadius: '8px', width: '40px', height: '40px', minHeight: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
+                  <Check size={16} color="#FFFFFF" strokeWidth={2.5} />
+                </button>
+              </div>
+            </div>
+
+            {/* Alerta de cartão cedo */}
+            <div style={{ padding: '0.875rem 0', borderTop: '1px solid #F0F2F5' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.3rem' }}>
+                <span style={{ fontSize: '0.875rem', fontWeight: 600, color: '#171B1E' }}>Alerta de gasto excessivo</span>
+                <button
+                  onClick={() => update('cardTooEarlyEnabled', !alertSettings.cardTooEarlyEnabled)}
+                  style={{
+                    width: '44px', height: '24px', borderRadius: '12px', border: 'none', padding: 0, cursor: 'pointer', minHeight: 'auto', flexShrink: 0,
+                    background: alertSettings.cardTooEarlyEnabled ? '#005FAD' : '#DDE3EA',
+                    position: 'relative', transition: 'background 0.2s ease',
+                  }}
+                >
+                  <span style={{
+                    position: 'absolute', top: '3px',
+                    left: alertSettings.cardTooEarlyEnabled ? '23px' : '3px',
+                    width: '18px', height: '18px', borderRadius: '50%',
+                    background: '#FFFFFF', transition: 'left 0.2s ease',
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
+                  }} />
+                </button>
+              </div>
+              <p style={{ margin: '0 0 0.625rem 0', fontSize: '0.75rem', color: '#6E7681', lineHeight: 1.4 }}>
+                Avisa se você gastar muito no cartão antes de uma data definida no mês.
+              </p>
+              {alertSettings.cardTooEarlyEnabled && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: '#6E7681', marginBottom: '0.35rem' }}>
+                      Limite de gasto (R$)
+                    </label>
+                    <input
+                      type="text" inputMode="decimal"
+                      defaultValue={alertSettings.cardTooEarlyAmount}
+                      onBlur={e => update('cardTooEarlyAmount', parseFloat((e.target as HTMLInputElement).value.replace(',', '.')) || 0)}
+                      placeholder="Ex: 500"
+                      style={{ width: '100%', background: '#F7F8FA', height: '44px', minHeight: 'auto' }}
+                    />
+                    <p style={{ margin: '0.3rem 0 0', fontSize: '0.72rem', color: '#9CA3AF' }}>
+                      Me avisa se eu gastar mais que esse valor no cartão.
+                    </p>
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: '#6E7681', marginBottom: '0.35rem' }}>
+                      Antes do dia do mês
+                    </label>
+                    <input
+                      type="number"
+                      defaultValue={alertSettings.cardTooEarlyDay}
+                      onBlur={e => update('cardTooEarlyDay', parseInt((e.target as HTMLInputElement).value) || 0)}
+                      placeholder="Ex: 15"
+                      style={{ width: '100%', background: '#F7F8FA', height: '44px', minHeight: 'auto' }}
+                    />
+                    <p style={{ margin: '0.3rem 0 0', fontSize: '0.72rem', color: '#9CA3AF' }}>
+                      O alerta só dispara se o gasto ocorrer antes dessa data.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+          </div>
         </div>
       )}
-    </div>
+    </>
   );
 };
