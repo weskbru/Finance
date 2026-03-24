@@ -136,7 +136,7 @@ export const exportCurrentMonthToPDF = (
   recurringExpenses: RecurringExpense[],
   budget: number,
   totalSpent: number,
-  categoryBreakdown: Array<{ name: string; amount: number; icon: string }>,
+  categoryBreakdown: Array<{ name: string; amount: number; icon: unknown }>,
   month?: number,
   year?: number
 ) => {
@@ -206,7 +206,7 @@ export const exportCurrentMonthToPDF = (
     }
 
     const catPercentage = totalSpent > 0 ? (cat.amount / totalSpent) * 100 : 0;
-    doc.text(`${cat.icon} ${cat.name}`, 14, categoryY);
+    doc.text(cat.name, 14, categoryY);
     doc.text(
       `${cat.amount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} (${catPercentage.toFixed(1)}%)`,
       100,
