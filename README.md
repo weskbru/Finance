@@ -1,5 +1,3 @@
-<<<<<<< HEAD
-=======
 # 💰 TôLiso - App Mobile de Controle Financeiro
 
 **Um aplicativo mobile-first de controle financeiro pessoal** para gerenciar suas despesas, rastrear gastos por categoria e gerar relatórios detalhados em PDF.
@@ -8,9 +6,9 @@ Construído com **React 19**, **TypeScript** e **Vite** - funciona completamente
 
 ---
 
-## � Sobre TôLiso
+## 🎯 Sobre TôLiso
 
-**TôLiso** é um nome escolhido para representar a ideia de estar **"tô liso"** (gíria para estar sem dinheiro). 
+**TôLiso** é um nome escolhido para representar a ideia de estar **"tô liso"** (gíria para estar sem dinheiro).
 
 Este é um app que ajuda você a **nunca mais ficar liso** ao controlar suas finanças com **inteligência e clareza**. Com TôLiso, você terá:
 
@@ -24,7 +22,7 @@ Este é um app que ajuda você a **nunca mais ficar liso** ao controlar suas fin
 
 ---
 
-## �📱 Mobile-First Design
+## 📱 Mobile-First Design
 
 Este é um **aplicativo otimizado para celular**. A interface foi desenvolvida com prioridade total para dispositivos mobile:
 
@@ -298,7 +296,7 @@ Aqui estão todos os guias disponíveis:
 
 ---
 
-## �🐛 Reportar Problemas
+## 🐛 Reportar Problemas
 
 Se encontrar bugs ou tiver sugestões, verifique:
 - Browser está atualizado
@@ -310,5 +308,3 @@ Se encontrar bugs ou tiver sugestões, verifique:
 ## 📄 Licença
 
 **TôLiso** é um projeto pessoal aberto para uso e melhorias. Você é livre para usar, modificar e distribuir conforme necessário.
->>>>>>> develop
-

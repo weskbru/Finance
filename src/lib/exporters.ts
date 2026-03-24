@@ -1,11 +1,7 @@
 
 import { jsPDF } from "jspdf";
 import autoTable from 'jspdf-autotable';
-<<<<<<< HEAD
-import type { HistoricoMensal } from "../types";
-=======
 import type { HistoricoMensal, Transaction, RecurringExpense } from "../data/types";
->>>>>>> develop
 
 /**
  * Helper para criar um blob e iniciar o download de um arquivo.
@@ -41,7 +37,7 @@ export const exportToJSON = (historyEntry: HistoricoMensal) => {
  */
 export const exportToCSV = (historyEntry: HistoricoMensal) => {
   const headers = ['Data', 'Descricao', 'Valor', 'Tipo'];
-  const rows = historyEntry.gastosDetalhados.map(t => 
+  const rows = historyEntry.gastosDetalhados.map(t =>
     [
       new Date(t.date).toLocaleDateString('pt-BR'),
       `"${t.description.replace(/"/g, '""')}"`, // Trata aspas na descrição
@@ -49,7 +45,7 @@ export const exportToCSV = (historyEntry: HistoricoMensal) => {
       t.isCreditCard ? 'Cartão de Crédito' : 'Débito/Outro'
     ].join(';')
   );
-  
+
   const csvContent = [headers.join(';'), ...rows].join('\n');
   // Adiciona BOM para garantir a correta interpretação de caracteres no Excel
   const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
@@ -92,7 +88,7 @@ export const exportToPDF = (historyEntry: HistoricoMensal) => {
     doc.setTextColor(220, 38, 38); // Vermelho
   }
   doc.text(`Resultado: ${diferencaOrcamento.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`, 14, 48);
-  
+
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(0);
 
@@ -123,8 +119,6 @@ export const exportToPDF = (historyEntry: HistoricoMensal) => {
 
   doc.save(`relatorio-${historyEntry.mesAno}.pdf`);
 };
-<<<<<<< HEAD
-=======
 
 /**
  * Exporta o relatório mensal atual para um arquivo PDF formatado.
@@ -150,7 +144,7 @@ export const exportCurrentMonthToPDF = (
   const now = new Date();
   const targetMonth = month ?? now.getMonth();
   const targetYear = year ?? now.getFullYear();
-  
+
   const reportDate = new Date(targetYear, targetMonth);
   const monthYear = reportDate.toLocaleString('pt-BR', { month: 'long', year: 'numeric' });
   const remaining = budget - totalSpent;
@@ -203,14 +197,14 @@ export const exportCurrentMonthToPDF = (
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
-  
+
   let categoryY = startY + lineHeight * 6;
   categoryBreakdown.forEach((cat, index) => {
     if (categoryY > 200) {
       doc.addPage();
       categoryY = 20;
     }
-    
+
     const catPercentage = totalSpent > 0 ? (cat.amount / totalSpent) * 100 : 0;
     doc.text(`${cat.icon} ${cat.name}`, 14, categoryY);
     doc.text(
@@ -272,4 +266,3 @@ export const exportCurrentMonthToPDF = (
   const filename = `relatorio-despesas-${monthYear.replace(' ', '-')}.pdf`;
   doc.save(filename);
 };
->>>>>>> develop

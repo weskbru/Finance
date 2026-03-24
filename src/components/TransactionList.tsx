@@ -1,8 +1,5 @@
 import React, { useState } from 'react';
-<<<<<<< HEAD
-=======
 import { Pencil, Trash2, CreditCard, Banknote, Check, X } from './icons';
->>>>>>> develop
 import type { Transaction } from '../data/types';
 
 interface TransactionListProps {
@@ -12,36 +9,6 @@ interface TransactionListProps {
 }
 
 const formatDateGroup = (dateStr: string): string => {
-<<<<<<< HEAD
-  const today = new Date();
-  const yesterday = new Date();
-  yesterday.setDate(today.getDate() - 1);
-  const transactionDate = new Date(dateStr);
-
-  if (transactionDate.toDateString() === today.toDateString()) {
-    return 'Hoje';
-  }
-  if (transactionDate.toDateString() === yesterday.toDateString()) {
-    return 'Ontem';
-  }
-
-  return transactionDate.toLocaleDateString('pt-BR', {
-    weekday: 'long',
-    day: '2-digit',
-    month: 'short'
-  });
-};
-
-export const TransactionList: React.FC<TransactionListProps> = ({
-  transactions,
-  onDeleteTransaction,
-  onUpdateTransaction
-}) => {
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [editedDescription, setEditedDescription] = useState('');
-  const [editedAmount, setEditedAmount] = useState('');
-  const [editedIsCreditCard, setEditedIsCreditCard] = useState(false);
-=======
   const today     = new Date();
   const yesterday = new Date();
   yesterday.setDate(today.getDate() - 1);
@@ -62,7 +29,6 @@ export const TransactionList: React.FC<TransactionListProps> = ({
   const [editedAmount, setEditedAmount]             = useState('');
   const [editedIsCreditCard, setEditedIsCreditCard] = useState(false);
   const [pendingDelete, setPendingDelete]           = useState<{ id: number; description: string } | null>(null);
->>>>>>> develop
 
   const handleEdit = (t: Transaction) => {
     setEditingId(t.id);
@@ -71,34 +37,11 @@ export const TransactionList: React.FC<TransactionListProps> = ({
     setEditedIsCreditCard(t.isCreditCard);
   };
 
-<<<<<<< HEAD
-  const handleCancel = () => {
-    setEditingId(null);
-  };
-=======
   const handleCancel = () => setEditingId(null);
->>>>>>> develop
 
   const handleSave = (transaction: Transaction) => {
     const numericAmount = parseFloat(editedAmount.replace(',', '.'));
     if (!editedDescription || !numericAmount || numericAmount <= 0) return;
-<<<<<<< HEAD
-
-    onUpdateTransaction({
-      ...transaction,
-      description: editedDescription,
-      amount: numericAmount,
-      isCreditCard: editedIsCreditCard
-    });
-
-    setEditingId(null);
-  };
-
-  const handleDelete = (id: number, description: string) => {
-    if (window.confirm(`Deseja apagar "${description}"?`)) {
-      onDeleteTransaction(id);
-    }
-=======
     onUpdateTransaction({ ...transaction, description: editedDescription, amount: numericAmount, isCreditCard: editedIsCreditCard });
     setEditingId(null);
   };
@@ -106,7 +49,6 @@ export const TransactionList: React.FC<TransactionListProps> = ({
   const confirmDelete = () => {
     if (pendingDelete) onDeleteTransaction(pendingDelete.id);
     setPendingDelete(null);
->>>>>>> develop
   };
 
   const groupedTransactions = transactions.reduce((acc, t) => {
@@ -120,60 +62,6 @@ export const TransactionList: React.FC<TransactionListProps> = ({
     (a, b) => new Date(b).getTime() - new Date(a).getTime()
   );
 
-<<<<<<< HEAD
-  return (
-    <section className="card-panel">
-      <h3 className="text-base font-semibold mb-3">
-        Lançamentos Recentes
-      </h3>
-
-      {transactions.length === 0 ? (
-        <p className="text-sm text-slate-400 text-center py-6">
-          Nenhum lançamento este mês
-        </p>
-      ) : (
-        <div className="flex flex-col gap-4 max-h-[65vh] overflow-y-auto">
-          {sortedGroups.map(dateKey => (
-            <div key={dateKey}>
-              <h4 className="text-xs uppercase tracking-wide text-slate-400 mb-2">
-                {formatDateGroup(dateKey)}
-              </h4>
-
-              <ul className="flex flex-col gap-2">
-                {groupedTransactions[dateKey].map(t => (
-                  <li
-                    key={t.id}
-                    className="bg-slate-800 rounded-xl px-4 py-3 flex items-center justify-between"
-                  >
-                    {/* INFO */}
-                    <div className="flex flex-col gap-0.5">
-                      <span className="text-sm font-medium text-white leading-tight">
-                        {t.description}
-                      </span>
-                      <span className="text-xs text-slate-400">
-                        {t.isCreditCard ? 'Cartão' : 'Débito'}
-                      </span>
-                    </div>
-
-                    {/* AÇÕES */}
-                    <div className="flex items-center gap-3">
-                      <span className="text-sm font-semibold text-red-400 whitespace-nowrap">
-                        -{' '}
-                        {t.amount.toLocaleString('pt-BR', {
-                          style: 'currency',
-                          currency: 'BRL'
-                        })}
-                      </span>
-
-                      <button
-                        onClick={() => handleEdit(t)}
-                        className="text-slate-400 hover:text-white text-sm"
-                        aria-label="Editar"
-                      >
-                        ✎
-                      </button>
-                    </div>
-=======
   const sectionHeader = (
     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
       <Banknote size={20} color="#1F2937" strokeWidth={2} />
@@ -304,17 +192,12 @@ export const TransactionList: React.FC<TransactionListProps> = ({
                         </div>
                       </div>
                     )}
->>>>>>> develop
                   </li>
                 ))}
               </ul>
             </div>
           ))}
         </div>
-<<<<<<< HEAD
-      )}
-    </section>
-=======
       </div>
 
       {/* MODAL DE CONFIRMAÇÃO DE EXCLUSÃO */}
@@ -366,6 +249,5 @@ export const TransactionList: React.FC<TransactionListProps> = ({
         </div>
       )}
     </>
->>>>>>> develop
   );
 };
